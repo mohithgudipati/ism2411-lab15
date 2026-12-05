@@ -46,3 +46,47 @@ peak = monthly.loc[monthly["revenue"].idxmax()]
 pct_above = (peak["revenue"] / avg_month - 1) * 100
 print(f"Exercise 2: Month {int(peak['month'])} was the peak at ${peak['revenue']:,.0f}, "
       f"{pct_above:.1f}% above the monthly average of ${avg_month:,.0f}.")
+
+# Exercise 3: Order size distribution
+# Business question: What does the order size distribution look like?
+plt.figure(figsize=(8, 5))
+plt.hist(df["revenue"], bins=20, color="#34d399", edgecolor="black", alpha=0.8)
+plt.title("Order Size Distribution", fontsize=14, fontweight="bold")
+plt.xlabel("Revenue per Order ($)")
+plt.ylabel("Number of Orders")
+plt.tight_layout()
+plt.savefig("charts/q3_order_distribution.png", dpi=150)
+plt.show()
+
+median_order = df["revenue"].median()
+mean_order = df["revenue"].mean()
+print(f"Exercise 3: Median order is ${median_order:,.2f}")
+print(f"Exercise 3: Mean order is ${mean_order:,.2f}")
+
+#Interpratation: This distrubution looks to be right skewed, most of the orders are in a lower revenue range.
+#There are a couple big orders which move the tail of the graph to the right, and the mean is above the median.
+#An analyst should report his findings on the median to match the typical order number.
+
+# Exercise 4: Custom business question
+# Business question: Which 5 product categories bring in the most revenue?
+# Chart choice: horizontal bar chart. Product categories are discrete groups
+# being compared by size, and horizontal bars keep long category names readable.
+top5 = (df.groupby("product_category")["revenue"].sum()
+          .sort_values(ascending=False)
+          .head(5)
+          .reset_index()
+          .sort_values("revenue"))
+
+plt.figure(figsize=(9, 5))
+plt.barh(top5["product_category"], top5["revenue"], color="#a78bfa")
+plt.title("Top 5 Product Categories by Revenue", fontsize=14, fontweight="bold")
+plt.xlabel("Revenue ($)")
+plt.ylabel("Product Category")
+plt.tight_layout()
+plt.savefig("charts/q4_custom.png", dpi=150)
+plt.show()
+
+best = top5.iloc[-1]
+share = best["revenue"] / df["revenue"].sum() * 100
+print(f"Exercise 4: {best['product_category']} leads with ${best['revenue']:,.0f}, "
+      f"{share:.1f}% of total revenue.")
