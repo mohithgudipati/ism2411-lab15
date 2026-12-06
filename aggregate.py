@@ -10,6 +10,7 @@ if "revenue" not in df.columns:
 
 #Exercise 1: Revenue by region
 #Business question: Which region drives the most revenue?
+#Chart used was a bar chart for comparing different categories
 by_region = (df.groupby("region")["revenue"].sum()
                .reset_index()
                .sort_values("revenue", ascending=False))
@@ -28,6 +29,7 @@ print(f"Exercise 1: {top['region']} is the top region with ${top['revenue']:,.0f
 
 # Exercise 2: Monthly revenue trend
 # Business question: How does revenue trend by month?
+#Chart used was a line chart for showing change over time.
 df["month"] = df["order_date"].dt.month
 monthly = df.groupby("month")["revenue"].sum().reset_index()
 
@@ -49,6 +51,7 @@ print(f"Exercise 2: Month {int(peak['month'])} was the peak at ${peak['revenue']
 
 # Exercise 3: Order size distribution
 # Business question: What does the order size distribution look like?
+#Chart used was a histogram to show distrubution.
 plt.figure(figsize=(8, 5))
 sns.histplot(df["revenue"], bins=20, kde=True, color="#34d399")
 plt.title("Order Size Distribution", fontsize=14, fontweight="bold")
@@ -110,3 +113,10 @@ highest_aov = region_summary.loc[region_summary["avg_order_value"].idxmax(), "re
 print(f"Exercise 6: {most_orders} has the most orders; {highest_aov} has the highest average order value.")
 
 #Exercise 6: South region has the most orders. North region has the highest average order value.
+
+#REFLECTION
+#1. I would say so yes someone who has never seen the dataset could state the key finding in 10 seconds. The charts are organized and it shows a clear a purpose in all of them. The only chart that would be pretty hard to understand would be the histogram because a lot of the orders are concentrated in the first couple bars. I could change each title and label to make it easier to understand.
+#2.Exercise 1: The south region made 605,455$ in revenue, and i 28.6% above average region revenue at 470,759$.
+#2.Exercise 2: Month 12 had the highest peak in revenue at 199,684$, which is 26.5% above the monthly average of 157,883$.
+#2.Exercise 3: The median order value is 144.99$ and the mean is 409.32, which means the data is right-skewed so the median is more representative of the average order.
+#3. The setup was probably the hardest part because I have never used seaborn. I need to practice using seaborn more because it is less time consuming.
