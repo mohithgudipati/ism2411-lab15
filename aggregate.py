@@ -50,7 +50,7 @@ print(f"Exercise 2: Month {int(peak['month'])} was the peak at ${peak['revenue']
 # Exercise 3: Order size distribution
 # Business question: What does the order size distribution look like?
 plt.figure(figsize=(8, 5))
-plt.hist(df["revenue"], bins=20, color="#34d399", edgecolor="black", alpha=0.8)
+sns.histplot(df["revenue"], bins=20, kde=True, color="#34d399")
 plt.title("Order Size Distribution", fontsize=14, fontweight="bold")
 plt.xlabel("Revenue per Order ($)")
 plt.ylabel("Number of Orders")
@@ -67,10 +67,10 @@ print(f"Exercise 3: Mean order is ${mean_order:,.2f}")
 #There are a couple big orders which move the tail of the graph to the right, and the mean is above the median.
 #An analyst should report his findings on the median to match the typical order number.
 
-# Exercise 4: Custom business question
+# Exercise 4: My own business question
 # Business question: Which 5 product categories bring in the most revenue?
-# Chart choice: horizontal bar chart. Product categories are discrete groups
-# being compared by size, and horizontal bars keep long category names readable.
+#Chart choice: horizontal bar chart. Product categories are individual groups
+# being compared by size, and horizontal bars keep everything organized and readable.
 top5 = (df.groupby("product_category")["revenue"].sum()
           .sort_values(ascending=False)
           .head(5)
@@ -90,3 +90,23 @@ best = top5.iloc[-1]
 share = best["revenue"] / df["revenue"].sum() * 100
 print(f"Exercise 4: {best['product_category']} leads with ${best['revenue']:,.0f}, "
       f"{share:.1f}% of total revenue.")
+#Exercise 5: Seaborn version
+# I changed the Exercise 3 chart above from plt.hist to sns.histplot.
+#Seaborn vs. matplotlib: Seaborn's histplot draws an easy to view KDE curve over
+# the bars with one argument (kde=True), which makes the right-skewed shape easier to see.
+# Doing the same thing in matpltlib takes more code.
+
+# Exercise 6: Multiple aggregations
+# Business question: How do total revenue and order count compare by region?
+region_summary = (df.groupby("region")
+                    .agg(total_revenue=("revenue", "sum"),
+                         order_count=("revenue", "count"))
+                    .reset_index())
+region_summary["avg_order_value"] = region_summary["total_revenue"] / region_summary["order_count"]
+print(region_summary)
+
+most_orders = region_summary.loc[region_summary["order_count"].idxmax(), "region"]
+highest_aov = region_summary.loc[region_summary["avg_order_value"].idxmax(), "region"]
+print(f"Exercise 6: {most_orders} has the most orders; {highest_aov} has the highest average order value.")
+
+#Exercise 6: South region has the most orders. North region has the highest average order value.
